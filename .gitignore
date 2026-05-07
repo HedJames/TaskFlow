@@ -1,0 +1,18 @@
+# dependencies
+node_modules
+
+# env
+.env
+
+# logs
+npm-debug.log*
+
+# build
+dist
+
+# prisma
+backend/prisma/dev.db
+
+# OS
+.DS_Store
+Thumbs.db
