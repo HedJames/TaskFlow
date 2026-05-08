@@ -1,6 +1,7 @@
 import express from "express";
 import cors from "cors";
-
+import authRoutes from "./routes/auth.routes.js";
+import { authMiddleware } from "./middleware/auth.middleware.js";
 import { PrismaClient } from "@prisma/client";
 
 const prisma = new PrismaClient();
@@ -9,6 +10,7 @@ const app = express();
 
 app.use(cors());
 app.use(express.json());
+app.use("/auth", authRoutes);
 
 
 // TEST
@@ -20,29 +22,47 @@ app.get("/", (req, res) => {
 
 
 // GET TASKS
-app.get("/tasks", async (req, res) => {
-  const tasks = await prisma.task.findMany({
-    orderBy: {
-      createdAt: "desc",
-    },
-  });
+app.get(
+  "/tasks",
+  authMiddleware,
+  async (req, res) => {
 
-  res.json(tasks);
-});
+    const tasks =
+      await prisma.task.findMany({
+        where: {
+          userId: req.user.id,
+        },
+
+        orderBy: {
+          createdAt: "desc",
+        },
+      });
+
+    res.json(tasks);
+  }
+);
 
 
 // CREATE TASK
-app.post("/tasks", async (req, res) => {
-  const { text } = req.body;
+app.post(
+  "/tasks",
+  authMiddleware,
+  async (req, res) => {
 
-  const newTask = await prisma.task.create({
-    data: {
-      text,
-    },
-  });
+    const { text } = req.body;
 
-  res.json(newTask);
-});
+    const newTask =
+      await prisma.task.create({
+        data: {
+          text,
+
+          userId: req.user.id,
+        },
+      });
+
+    res.json(newTask);
+  }
+);
 
 
 // TOGGLE TASK

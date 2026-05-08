@@ -13,7 +13,13 @@ export function TaskProvider({ children }) {
   // GET TASKS
   const fetchTasks = async () => {
     const res = await fetch(
-      "http://localhost:3000/tasks"
+      "http://localhost:3000/tasks",
+      {
+        headers:{
+          Authorization:
+            "Bearer " + localStorage.getItem("token"),
+        }
+      }
     );
 
     const data = await res.json();
@@ -34,6 +40,9 @@ export function TaskProvider({ children }) {
 
       headers: {
         "Content-Type": "application/json",
+
+        Authorization:
+          "Bearer " + localStorage.getItem("token"),
       },
 
       body: JSON.stringify({

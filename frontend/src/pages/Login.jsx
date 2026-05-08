@@ -1,11 +1,49 @@
+import { useState } from "react";
+
 import { useNavigate } from "react-router-dom";
+
+import { useAuth } from "../context/AuthContext";
 
 function Login() {
   const navigate = useNavigate();
 
-  const handleLogin = () => {
-    localStorage.setItem("user", "Paco");
-    navigate("/dashboard");
+  const { login, register } = useAuth();
+
+  const [isRegister, setIsRegister] =
+    useState(false);
+
+  const [username, setUsername] =
+    useState("");
+
+  const [password, setPassword] =
+    useState("");
+
+  const handleSubmit = async () => {
+
+    if (isRegister) {
+
+      await register(
+        username,
+        password
+      );
+
+      alert("Usuario creado 😎");
+
+      setIsRegister(false);
+
+      return;
+    }
+
+    const result = await login(
+      username,
+      password
+    );
+
+    if (result.success) {
+      navigate("/dashboard");
+    } else {
+      alert(result.message);
+    }
   };
 
   return (
@@ -20,21 +58,42 @@ function Login() {
         <input
           type="text"
           placeholder="Usuario"
+          value={username}
+          onChange={(e) =>
+            setUsername(e.target.value)
+          }
           className="w-full p-3 rounded-xl bg-slate-700 text-white mb-4"
         />
 
         <input
           type="password"
           placeholder="Contraseña"
+          value={password}
+          onChange={(e) =>
+            setPassword(e.target.value)
+          }
           className="w-full p-3 rounded-xl bg-slate-700 text-white mb-6"
         />
 
         <button
-          onClick={handleLogin}
+          onClick={handleSubmit}
           className="w-full bg-blue-600 hover:bg-blue-700 text-white p-3 rounded-xl"
         >
-          Entrar
+          {isRegister
+            ? "Registrarse"
+            : "Entrar"}
         </button>
+
+        <p
+          onClick={() =>
+            setIsRegister(!isRegister)
+          }
+          className="text-slate-400 mt-4 text-center cursor-pointer"
+        >
+          {isRegister
+            ? "¿Ya tienes cuenta?"
+            : "Crear cuenta"}
+        </p>
 
       </div>
 
